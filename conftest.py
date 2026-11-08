@@ -7,7 +7,7 @@ import requests
 
 from dotenv import load_dotenv
 from playwright.sync_api import expect
-from tests.data.test_data import PREMIUM, BASE_URL, BUY_URL, BASE_URL_API
+from tests.data.test_data import PREMIUM, BUY_URL, BASE_URL_API
 from tests.api.api_session import ApiSession
 
 load_dotenv()
@@ -42,6 +42,7 @@ def page(page):  # переопределяем стандартную фикс�
 @pytest.fixture(scope="session", autouse=True)
 def _set_test_id_attribute(playwright):
     playwright.selectors.set_test_id_attribute("data-id")
+
 
 @pytest.fixture()
 def login_user(page):
