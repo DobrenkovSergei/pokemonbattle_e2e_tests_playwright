@@ -7,6 +7,9 @@ import requests
 
 from dotenv import load_dotenv
 from playwright.sync_api import expect
+
+from pages.login_page import LoginPage
+from pages.main_page import MainPage
 from tests.data.test_data import PREMIUM, BUY_URL, BASE_URL_API
 from tests.api.api_session import ApiSession
 
@@ -46,15 +49,14 @@ def _set_test_id_attribute(playwright):
 
 @pytest.fixture()
 def login_user(page):
-    page.goto("https://pokemonbattle.ru/")
-    page.wait_for_url("https://pokemonbattle.ru/login")
-    page.get_by_role("textbox", name="Почта").click()
-    page.get_by_role("textbox", name="Почта").fill(os.getenv("LOGIN"))
-    page.get_by_role("textbox", name="Пароль").click()
-    page.get_by_role("textbox", name="Пароль").fill(os.getenv("PASSWORD"))
-    page.get_by_role("button", name="Войти").click()
-    expect(page.get_by_role("link", name="ID 21 логотип")).to_be_visible()
-    page.wait_for_url("https://pokemonbattle.ru/")
+    login_page = LoginPage(page)
+    main_page = MainPage(page)
+
+    login_page.open_page()
+    login_page.login()
+
+    expect(main_page.trainer_badge).to_be_visible()
+
     return page
 
 

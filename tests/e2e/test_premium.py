@@ -2,6 +2,9 @@ import os
 
 from playwright.sync_api import expect
 
+from pages.premium_page import PremiumPage
+from pages.payment_page import PaymentPage
+
 from tests.data.test_data import ( BASE_URL_API )
 
 
@@ -12,42 +15,36 @@ def test_buy_premium(
 ):
     page = login_user
 
-    page.goto("https://pokemonbattle.ru/premium")
+    premium_page = PremiumPage(page)
+    payment_page = PaymentPage(page)
 
-    expect(page).to_have_url(
-        "https://pokemonbattle.ru/premium"
-    )
-    page.locator("input[name='day']").fill("25")
-    page.get_by_role("button", name="Перейти к оплате").click()
+    # Открываем страницу Premium
+    premium_page.open_page()
 
-    expect(page).to_have_url("https://pokemonbattle.ru/payment/0")
+    expect(page).to_have_url(PremiumPage.URL)
+    expect(premium_page.page_heading).to_be_visible()
+
+    # Выбираем количество дней и переходим к оплате
+    premium_page.select_days("25")
+    premium_page.proceed_to_payment()
+
+    expect(page).to_have_url(PaymentPage.URL)
 
     # Заполнение полей карты
-    page.get_by_role("textbox", name="0000 0000 0000").fill(os.getenv(
-        "CARD_NUMBER"))
+    payment_page.fill_card_details()
+    expect(payment_page.pay_button).to_be_enabled()
 
-    page.get_by_role("textbox", name="00/00").fill(os.getenv("CARD_DATE"))
+    payment_page.pay()
+    expect(payment_page.secure_code_input).to_be_visible()
 
-    page.get_by_role("textbox", name="000", exact=True).fill(os.getenv("CVV"))
+    # Подтверждаем оплату
+    payment_page.enter_secure_code()
 
-    page.get_by_role("textbox", name="GERMAN DOLNIKOV").press_sequentially(os.getenv(
-        "CARD_NAME"), delay=50)
+    expect(payment_page.success_heading).to_be_visible(
+        timeout=10000
+    )
 
-    expect(page.get_by_role("button", name="Оплатить")).to_be_enabled()
-    page.get_by_role("button", name="Оплатить").click()
-
-    secure_input = page.get_by_role("textbox", name="00000")
-    secure_input.wait_for(state="visible", timeout=10000)
-    secure_input.fill(os.getenv("SECURE_CODE"))
-
-    # page.get_by_role("textbox", name="00000").fill(os.getenv("SECURE_CODE"))
-    page.get_by_role("button", name="Оплатить").click()
-
-    expect(page.get_by_role("heading", name="Покупка прошла "
-                                       "успешно")).to_be_visible(timeout=10000)
-    # Проверка результата оплаты
-    # Здесь проверим сообщение об успешной покупке
-
+    # Проверка результата оплаты через API
     response = api_session.get(
         BASE_URL_API + "/me"
     )
@@ -65,21 +62,28 @@ def test_cancel_premium(
 ):
     page = login_user
 
-    page.goto("https://pokemonbattle.ru/premium")
+    premium_page = PremiumPage(page)
 
-    expect(page).to_have_url("https://pokemonbattle.ru/premium")
+    premium_page.open_page()
+
+    expect(page).to_have_url(PremiumPage.URL)
+    expect(premium_page.page_heading).to_be_visible()
+
     # Находим и нажимаем кнопку отмены подписки
-    page.get_by_role("button", name="Отменить подписку").click()
-    # Находим и нажимаем кнопку отмены в окне подтверждения
-    page.get_by_role("button", name="Отменить подписку").click()
+    premium_page.cancel_subscription()
 
-    # Проверяем в UI, что статус изменился
-    expect(page.get_by_text("Вы отменили подписку :(",
-                            exact=True)).to_be_visible(timeout=2000)
+    expect(premium_page.cancel_success_message).to_be_visible(
+        timeout=10000
+    )
 
     # Проверка результата через API: убеждаемся, что is_premium стал False
     response = api_session.get(f"{BASE_URL_API}/me")
-    assert response.status_code == 200, f"Не удалось получить профиль: {response.text}"
+
+    assert response.status_code == 200, (
+        f"Не удалось получить профиль: {response.text}")
 
     body = response.json()
-    assert body["data"][0]["is_premium"] is False, "Статус is_premium остался True после отмены"
+
+    assert body["data"][0]["is_premium"] is False, (
+        "Статус is_premium остался True после отмены"
+    )
