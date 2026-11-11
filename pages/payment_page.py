@@ -1,10 +1,9 @@
 
-import os
-
 from playwright.sync_api import expect
 
 from pages.base_page import BasePage
 
+from tests.data.test_data import card_number, card_date, cvv, card_name, secure_code
 
 class PaymentPage(BasePage):
     URL = f"{BasePage.BASE_URL}/payment/0"
@@ -63,12 +62,11 @@ class PaymentPage(BasePage):
         expect(self.page).to_have_url(self.URL)
 
     def fill_card_details(self):
-        self.card_number_input.fill(os.getenv("CARD_NUMBER"))
-        self.card_date_input.fill(os.getenv("CARD_DATE"))
-        self.cvv_input.fill(os.getenv("CVV"))
-        self.card_name_input.press_sequentially(
-            os.getenv("CARD_NAME"),
-            delay=50
+        self.card_number_input.fill(card_number)
+        self.card_date_input.fill(card_date)
+        self.cvv_input.fill(cvv)
+        self.card_name_input.press_sequentially((
+            card_name),delay=50
         )
 
     def pay(self):
@@ -79,7 +77,7 @@ class PaymentPage(BasePage):
         expect(self.secure_code_input).to_be_visible(
             timeout=10000
         )
-        self.secure_code_input.fill(os.getenv("SECURE_CODE"))
+        self.secure_code_input.fill(secure_code)
         self.pay_button.click()
 
 

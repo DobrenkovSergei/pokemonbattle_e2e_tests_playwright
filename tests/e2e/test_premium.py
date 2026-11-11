@@ -1,5 +1,5 @@
-import os
 
+import allure
 from playwright.sync_api import expect
 
 from pages.premium_page import PremiumPage
@@ -8,6 +8,9 @@ from pages.payment_page import PaymentPage
 from tests.data.test_data import ( BASE_URL_API )
 
 
+@allure.feature("Pokemon Premium")
+@allure.story("Покупка подписки")
+@allure.title("Успешная покупка Premium")
 def test_buy_premium(
     login_user,
     premium_disabled,
@@ -18,43 +21,46 @@ def test_buy_premium(
     premium_page = PremiumPage(page)
     payment_page = PaymentPage(page)
 
-    # Открываем страницу Premium
-    premium_page.open_page()
+    with allure.step("Открыть страницу Premium"):
+        premium_page.open_page()
+        expect(page).to_have_url(PremiumPage.URL)
+        expect(premium_page.page_heading).to_be_visible()
 
-    expect(page).to_have_url(PremiumPage.URL)
-    expect(premium_page.page_heading).to_be_visible()
+    with allure.step("Выбрать количество дней Premium"):
+        premium_page.select_days(25)
+        premium_page.go_to_payment()
 
-    # Выбираем количество дней и переходим к оплате
-    premium_page.select_days("25")
-    premium_page.proceed_to_payment()
+    with allure.step("Проверить открытие страницы оплаты"):
+        expect(page).to_have_url(PaymentPage.URL)
 
-    expect(page).to_have_url(PaymentPage.URL)
+    with allure.step("Заполнить данные банковской карты"):
+        payment_page.fill_card_details()
+        expect(payment_page.pay_button).to_be_enabled()
 
-    # Заполнение полей карты
-    payment_page.fill_card_details()
-    expect(payment_page.pay_button).to_be_enabled()
+    with allure.step("Выполнить оплату"):
+        payment_page.pay()
 
-    payment_page.pay()
-    expect(payment_page.secure_code_input).to_be_visible()
+    with allure.step("Ввести код подтверждения оплаты"):
+        expect(payment_page.secure_code_input).to_be_visible()
+        payment_page.enter_secure_code()
 
-    # Подтверждаем оплату
-    payment_page.enter_secure_code()
+    with allure.step("Проверить успешную покупку"):
+        expect(payment_page.success_heading).to_be_visible(
+            timeout=10000
+        )
 
-    expect(payment_page.success_heading).to_be_visible(
-        timeout=10000
-    )
+    with allure.step("Проверить активацию Premium через API"):
+        response = api_session.get(
+            BASE_URL_API + "/me"
+        )
 
-    # Проверка результата оплаты через API
-    response = api_session.get(
-        BASE_URL_API + "/me"
-    )
+        assert response.status_code == 200, response.text
+        assert response.json()["data"][0]["is_premium"] is True
 
-    assert response.status_code == 200
 
-    body = response.json()
-
-    assert body["data"][0]["is_premium"] is True
-
+@allure.feature("Pokemon Premium")
+@allure.story("Отмена подписки")
+@allure.title("Успешная отмена Premium")
 def test_cancel_premium(
     login_user,
     premium_enabled,
@@ -64,26 +70,21 @@ def test_cancel_premium(
 
     premium_page = PremiumPage(page)
 
-    premium_page.open_page()
+    with allure.step("Открыть страницу Premium"):
+        premium_page.open_page()
+        expect(page).to_have_url(PremiumPage.URL)
+        expect(premium_page.page_heading).to_be_visible()
 
-    expect(page).to_have_url(PremiumPage.URL)
-    expect(premium_page.page_heading).to_be_visible()
+    with allure.step("Отменить подписку"):
+        premium_page.cancel_subscription()
 
-    # Находим и нажимаем кнопку отмены подписки
-    premium_page.cancel_subscription()
+    with allure.step("Проверить сообщение об отмене подписки"):
+        expect(premium_page.cancel_success_message).to_be_visible(
+            timeout=10000
+        )
 
-    expect(premium_page.cancel_success_message).to_be_visible(
-        timeout=10000
-    )
+    with allure.step("Проверить деактивацию Premium через API"):
+        response = api_session.get(f"{BASE_URL_API}/me")
 
-    # Проверка результата через API: убеждаемся, что is_premium стал False
-    response = api_session.get(f"{BASE_URL_API}/me")
-
-    assert response.status_code == 200, (
-        f"Не удалось получить профиль: {response.text}")
-
-    body = response.json()
-
-    assert body["data"][0]["is_premium"] is False, (
-        "Статус is_premium остался True после отмены"
-    )
+        assert response.status_code == 200, response.text
+        assert response.json()["data"][0]["is_premium"] is False

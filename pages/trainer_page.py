@@ -1,9 +1,10 @@
 
 from pages.base_page import BasePage
+from tests.data.test_data import TRAINER_ID
 
 
 class TrainerPage(BasePage):
-    URL = f"{BasePage.BASE_URL}/trainer/21"
+    URL = f"{BasePage.BASE_URL}/trainer/{TRAINER_ID}"
 
     @property
     def trainer_name(self):

@@ -61,24 +61,6 @@ def login_user(page):
 
 
 @pytest.fixture(scope="session")
-def buy_session():
-    token = os.getenv("POKEMONBATTLE_TOKEN")
-    assert token, (
-        "Переменная окружения POKEMONBATTLE_TOKEN не задана"
-    )
-    #"Создать API-сессию для покупки Premium":
-    session = requests.Session()
-    session.headers.update({
-        "trainer_token": token,
-    })
-    api_session = ApiSession(session)
-
-    yield api_session
-
-    session.close()
-
-
-@pytest.fixture(scope="session")
 def api_session():
     token = os.getenv("POKEMONBATTLE_TOKEN")
 
@@ -108,7 +90,6 @@ def get_premium_status(api_session):
 
 
 def set_premium_status(
-    buy_session,
     api_session,
     status
 ):
@@ -118,12 +99,12 @@ def set_premium_status(
         return
 
     if status:
-        response = buy_session.post(
+        response = api_session.post(
             BUY_URL + "/payments",
             json=PREMIUM
         )
     else:
-        response = buy_session.post(
+        response = api_session.post(
             BUY_URL + "/cancel_premium"
         )
 
@@ -133,14 +114,13 @@ def set_premium_status(
 
 
 @pytest.fixture
-def premium_state(buy_session, api_session):
+def premium_state(api_session):
     original_status = get_premium_status(api_session)
 
     yield original_status
 
     with allure.step("Восстановить исходное состояние Premium"):
         set_premium_status(
-            buy_session,
             api_session,
             original_status
         )
@@ -149,12 +129,10 @@ def premium_state(buy_session, api_session):
 @pytest.fixture
 def premium_disabled(
     premium_state,
-    buy_session,
     api_session
 ):
     with allure.step("Подготовить аккаунт без Premium"):
         set_premium_status(
-            buy_session,
             api_session,
             False
         )
@@ -165,12 +143,10 @@ def premium_disabled(
 @pytest.fixture
 def premium_enabled(
     premium_state,
-    buy_session,
     api_session
 ):
     with allure.step("Подготовить аккаунт с активным Premium"):
         set_premium_status(
-            buy_session,
             api_session,
             True
         )

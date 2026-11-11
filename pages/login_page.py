@@ -1,3 +1,4 @@
+
 import os
 
 from dotenv import load_dotenv
@@ -55,3 +56,4 @@ class LoginPage(BasePage):
     def should_be_version(self, version: str):
         with self.page.expect_response(lambda r: "/v2/get_options" in r.url and r.status == 200):
             expect(self.version_number).to_contain_text(version)
+
