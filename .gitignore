@@ -1,0 +1,16 @@
+.env
+
+# Файлы, созданные Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Файлы созданные IDE
+.idea/
+.vscode/
+
+# Виртуальное окружение
+.venv
