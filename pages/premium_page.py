@@ -47,7 +47,7 @@ class PremiumPage(BasePage):
     def select_days(self, days: str):
         self.days_input.fill(days)
 
-    def proceed_to_payment(self):
+    def go_to_payment(self):
         self.buy_button.click()
 
     def cancel_subscription(self):

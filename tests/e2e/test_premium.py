@@ -27,7 +27,7 @@ def test_buy_premium(
         expect(premium_page.page_heading).to_be_visible()
 
     with allure.step("Выбрать количество дней Premium"):
-        premium_page.select_days(25)
+        premium_page.select_days("25")
         premium_page.go_to_payment()
 
     with allure.step("Проверить открытие страницы оплаты"):
