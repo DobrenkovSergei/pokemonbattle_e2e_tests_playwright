@@ -21,3 +21,6 @@ card_name = "sergei dobrenkov"
 card_date = "10/27"
 cvv = "125"
 secure_code = "56456"
+
+invalid_card_number = "9874 5632 1012 3456"
+invalid_date = "31/27"
