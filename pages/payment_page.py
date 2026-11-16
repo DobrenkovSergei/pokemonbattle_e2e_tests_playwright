@@ -58,6 +58,18 @@ class PaymentPage(BasePage):
             name="Покупка прошла успешно"
         )
 
+    @property
+    def payment_form(self):
+        return self.page.locator(".payment_form_card_form")
+
+    @property
+    def invalid_card_number(self):
+        return self.page.get_by_text("Неверный номер карты", exact=True)
+
+    @property
+    def invalid_date_number(self):
+        return self.page.get_by_text("Неверный срок", exact=True)
+
     def should_be_payment_page(self):
         expect(self.page).to_have_url(self.URL)
 
@@ -68,6 +80,7 @@ class PaymentPage(BasePage):
         self.card_name_input.press_sequentially((
             card_name),delay=50
         )
+
 
     def pay(self):
         expect(self.pay_button).to_be_enabled()

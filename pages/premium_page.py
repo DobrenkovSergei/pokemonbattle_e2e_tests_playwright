@@ -39,6 +39,13 @@ class PremiumPage(BasePage):
             exact=True
         )
 
+    @property
+    def pokemon_premium_bloc(self):
+        return self.page.locator("div.login__content.profile.k_page_main_premium")
+
+    @property
+    def pokemon_premium_price_per_day(self):
+        return self.page.locator(".k_skidka_premium")
 
     def open_page(self):
         self.page.goto(self.URL)
@@ -47,7 +54,7 @@ class PremiumPage(BasePage):
     def select_days(self, days: str):
         self.days_input.fill(days)
 
-    def proceed_to_payment(self):
+    def go_to_payment(self):
         self.buy_button.click()
 
     def cancel_subscription(self):
