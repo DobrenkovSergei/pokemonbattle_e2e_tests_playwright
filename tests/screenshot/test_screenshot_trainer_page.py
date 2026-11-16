@@ -9,7 +9,8 @@ from playwright.sync_api import expect
 @allure.feature("Страница тренера")
 @allure.story("Скриншот тестирование")
 @allure.title("Скриншот характеристик и достижений тренера")
-def test_screenshot_trainer_page(page, assert_snapshot):
+def test_screenshot_trainer_page(login_user, assert_snapshot):
+    page = login_user
     main_page = MainPage(page)
     trainer_page = TrainerPage(page)
 
@@ -32,8 +33,7 @@ def test_screenshot_trainer_page(page, assert_snapshot):
                 mask=[
                     trainer_page.trainer_pokeballs,
                     trainer_page.trainer_level,
-                    trainer_page.trainer_achievements,
-                    trainer_page.trainer_place
+                    trainer_page.trainer_achievements
                 ],
             )
         )
